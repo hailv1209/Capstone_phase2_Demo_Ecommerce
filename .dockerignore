@@ -1,0 +1,17 @@
+.git
+.turbo
+.terraform
+**/.terraform
+**/*.tfstate
+**/*.tfstate.*
+node_modules
+**/node_modules
+dist
+**/dist
+.next
+**/.next
+.env
+.env.*
+!.env.example
+kubeconfig
+*.log

@@ -1,0 +1,12 @@
+aws_region = "ap-southeast-1"
+name       = "tf3-cdo02-dev"
+
+# Keep this small for capstone sandbox cost control.
+node_instance_type = "t3.small"
+node_desired_size  = 2
+node_min_size      = 1
+node_max_size      = 3
+
+# Do not put real passwords in terraform.tfvars committed to git.
+# Prefer exporting TF_VAR_rds_master_password from your shell.
+# rds_master_password = "CHANGE_ME_DO_NOT_COMMIT"

@@ -12,7 +12,11 @@ const connectionString =
   process.env.POSTGRES_URL ||
   'postgresql://postgres:postgres@localhost:5432/react_ecommerce';
 
-const pool = new Pool({ connectionString, ssl: { rejectUnauthorized: false } });
+const isLocal = connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
+const pool = new Pool({
+  connectionString,
+  ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
+});
 
 // Create Prisma adapter
 const adapter = new PrismaPg(pool);

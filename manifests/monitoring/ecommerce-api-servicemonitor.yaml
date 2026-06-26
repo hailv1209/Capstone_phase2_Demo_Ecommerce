@@ -1,0 +1,20 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: ecommerce-api
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+    app.kubernetes.io/part-of: self-heal-engine
+spec:
+  namespaceSelector:
+    matchNames:
+      - tenant-a
+      - tenant-b
+  selector:
+    matchLabels:
+      app: ecommerce-api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

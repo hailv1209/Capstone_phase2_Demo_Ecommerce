@@ -35,3 +35,11 @@ packages/ssr/.next
 packages/ssr/.vercel
 
 .turbo
+.tmp/
+.env
+.env.*
+!.env.example
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+kubeconfig

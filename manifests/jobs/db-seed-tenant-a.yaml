@@ -1,0 +1,32 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ecommerce-db-seed
+  namespace: tenant-a
+  labels:
+    app: ecommerce-db-seed
+    service: ecommerce-api
+    tenant: tenant-a
+    job: db-seed
+spec:
+  template:
+    metadata:
+      labels:
+        app: ecommerce-db-seed
+        service: ecommerce-api
+        tenant: tenant-a
+        job: db-seed
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: seed
+          image: AWS_ACCOUNT_ID.dkr.ecr.AWS_REGION.amazonaws.com/tf3-cdo02/ecommerce-api:latest
+          command: ["pnpm"]
+          args: ["--filter", "@react-shop/api", "prisma:seed"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ecommerce-db
+                  key: DATABASE_URL
+  backoffLimit: 2

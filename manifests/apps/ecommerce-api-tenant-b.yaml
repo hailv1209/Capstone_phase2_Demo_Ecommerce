@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ecommerce-api
+  namespace: tenant-b
+  labels:
+    app: ecommerce-api
+    service: ecommerce-api
+    tenant: tenant-b
+    app.kubernetes.io/part-of: self-heal-engine
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ecommerce-api
+      tenant: tenant-b
+  template:
+    metadata:
+      labels:
+        app: ecommerce-api
+        service: ecommerce-api
+        tenant: tenant-b
+        app.kubernetes.io/part-of: self-heal-engine
+    spec:
+      containers:
+        - name: ecommerce-api
+          image: AWS_ACCOUNT_ID.dkr.ecr.AWS_REGION.amazonaws.com/tf3-cdo02/ecommerce-api:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: K8S_NAMESPACE
+              value: tenant-b
+            - name: K8S_DEPLOYMENT
+              value: ecommerce-api
+            - name: TENANT_NAME
+              value: tenant-b
+            - name: CDO_TENANT_ID
+              value: 6c8b4b2b-4d45-4209-a1b4-4b532d56a31c
+            - name: ENABLE_FAULT_INJECTION
+              value: "true"
+            - name: ERROR_RATE
+              value: "0"
+            - name: LATENCY_MS
+              value: "0"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ecommerce-db
+                  key: DATABASE_URL
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ecommerce-api
+  namespace: tenant-b
+  labels:
+    app: ecommerce-api
+    service: ecommerce-api
+    tenant: tenant-b
+spec:
+  selector:
+    app: ecommerce-api
+    tenant: tenant-b
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http

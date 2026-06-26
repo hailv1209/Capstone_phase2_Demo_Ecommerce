@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ecommerce-web
+  namespace: tenant-a
+  labels:
+    app: ecommerce-web
+    service: ecommerce-web
+    tenant: tenant-a
+    app.kubernetes.io/part-of: self-heal-engine
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ecommerce-web
+      tenant: tenant-a
+  template:
+    metadata:
+      labels:
+        app: ecommerce-web
+        service: ecommerce-web
+        tenant: tenant-a
+        app.kubernetes.io/part-of: self-heal-engine
+    spec:
+      containers:
+        - name: ecommerce-web
+          image: AWS_ACCOUNT_ID.dkr.ecr.AWS_REGION.amazonaws.com/tf3-cdo02/ecommerce-web:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: NEXT_PUBLIC_API_URL
+              value: http://ecommerce-api.tenant-a.svc.cluster.local:3000
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ecommerce-web
+  namespace: tenant-a
+  labels:
+    app: ecommerce-web
+    service: ecommerce-web
+    tenant: tenant-a
+spec:
+  selector:
+    app: ecommerce-web
+    tenant: tenant-a
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http

@@ -14,22 +14,24 @@ function buildPool(): Pool {
   // (e.g. postgres.PROJECT_REF in Supabase transaction pooler)
   try {
     const url = new URL(connectionString);
+    const isLocal = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
     return new Pool({
       user: decodeURIComponent(url.username),
       password: decodeURIComponent(url.password),
       host: url.hostname,
       port: parseInt(url.port || '5432', 10),
       database: url.pathname.replace(/^\//, ''),
-      ssl: { rejectUnauthorized: false },
+      ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
       max: 2,
       idleTimeoutMillis: 10_000,
       connectionTimeoutMillis: 10_000,
     });
   } catch {
     // Fallback: pass the string directly if URL parsing fails
+    const isLocal = connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
     return new Pool({
       connectionString,
-      ssl: { rejectUnauthorized: false },
+      ...(isLocal ? {} : { ssl: { rejectUnauthorized: false } }),
       max: 2,
       idleTimeoutMillis: 10_000,
       connectionTimeoutMillis: 10_000,

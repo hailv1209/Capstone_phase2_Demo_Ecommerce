@@ -1,0 +1,32 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ecommerce-db-migrate
+  namespace: tenant-b
+  labels:
+    app: ecommerce-db-migrate
+    service: ecommerce-api
+    tenant: tenant-b
+    job: db-migrate
+spec:
+  template:
+    metadata:
+      labels:
+        app: ecommerce-db-migrate
+        service: ecommerce-api
+        tenant: tenant-b
+        job: db-migrate
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: migrate
+          image: AWS_ACCOUNT_ID.dkr.ecr.AWS_REGION.amazonaws.com/tf3-cdo02/ecommerce-api:latest
+          command: ["pnpm"]
+          args: ["--filter", "@react-shop/api", "exec", "prisma", "migrate", "deploy"]
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ecommerce-db
+                  key: DATABASE_URL
+  backoffLimit: 2

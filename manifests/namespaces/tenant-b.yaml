@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: tenant-b
+  labels:
+    app.kubernetes.io/part-of: self-heal-engine
+    owner: CDO-02
+    tenant: tenant-b

@@ -1,61 +1,31 @@
-# React Ecommerce Boilerplate
+# React Ecommerce Boilerplate — Capstone TF3
 
-> A production-ready, white-label e-commerce boilerplate built on a **Turborepo monorepo**. Clone it, configure your brand in one file, and deploy. Ships with a full storefront, admin panel, REST API, design system, and Storybook.
-
-<!--
-  SCREENSHOTS
-  Run `pnpm dev:app`, then replace placeholders with real captures.
-  Recommended: `npx playwright screenshot http://localhost:3500 .github/screenshots/home.png`
--->
-
-![](.github/screenshots/home.png)
-
-<p align="center">
-  <img src=".github/screenshots/products.png" width="32%" alt="Products" />
-  <img src=".github/screenshots/pdp.png" width="32%" alt="Product Detail" />
-  <img src=".github/screenshots/admin.png" width="32%" alt="Admin Dashboard" />
-</p>
+> E-commerce boilerplate cho nghiên cứu **Self-Heal Engine**. Deploy lên **AWS EKS**, giám sát với **Prometheus + Grafana**, rồi dùng dữ liệu metrics/logs để xây solutions tự phục hồi.
 
 ---
 
-## ✦ What's included
+## Capstone TF3 — Research Goals
 
-| Area | Details |
-|---|---|
-| **Storefront** | Home page, product listing with search/filter/sort, product detail with image gallery + variants + reviews, guest cart + authenticated cart, 3-step checkout, account area |
-| **Admin panel** | Dashboard with live stats, products CRUD + multi-image management, categories, orders with status updates, review moderation queue, user list |
-| **REST API** | NestJS — auth (login/register/JWT refresh), products, categories, cart, orders, reviews, users + addresses |
-| **Design System** | 30+ Tailwind v4 components in `@react-shop/design-system`, white-label CSS variables, dark mode |
-| **SDK** | `@react-shop/sdk` — fully typed Axios client + React Query hooks for every endpoint |
-| **White-label** | Edit `config/branding.ts` + `app/brand.css` → entire store re-themes with zero component changes |
-| **Dark mode** | Class-based, persisted to `localStorage`, no FOUC |
-| **Guest cart** | Add to cart without signing in; sign-in only required at checkout |
-| **Storybook** | All DS components documented with live controls |
+1. **Host demo lên EKS** (AWS Elastic Kubernetes Service)
+2. **Giam sat voi Prometheus + Grafana** — xem log, metrics, alert
+3. **Build Self-Heal Engine** — tu dong phat hien va khoi phuc loi
+
+Infrastructure as Code: `infra/` (Terraform) · Manifests: `manifests/` (Kubernetes YAML)
 
 ---
 
 ## Tech Stack
 
-**Frontend**
-- [Next.js 14](https://nextjs.org/) — App Router, TypeScript, server components
-- [React 19](https://react.dev/)
-- [Tailwind CSS v4](https://tailwindcss.com/) — CSS-first config, `@theme` design tokens, CSS variables
-- [Syne](https://fonts.google.com/specimen/Syne) · [DM Sans](https://fonts.google.com/specimen/DM+Sans) · [Space Mono](https://fonts.google.com/specimen/Space+Mono)
-- [React Hook Form](https://react-hook-form.com/) + [Zod](https://zod.dev/)
-- [TanStack Query v5](https://tanstack.com/query)
-
-**Backend**
-- [NestJS](https://nestjs.com/) — modular REST API
-- [Prisma 7](https://www.prisma.io/) — ORM with full relation support
-- [PostgreSQL](https://www.postgresql.org/)
-- JWT auth — access token + refresh token flow
-
-**Tooling**
-- [Turborepo](https://turbo.build/) — monorepo task orchestration
-- [pnpm](https://pnpm.io/) — fast, disk-efficient package manager
-- [ESLint 9](https://eslint.org/) — flat config
-- [Storybook 8](https://storybook.js.org/)
-- [Docker Compose](https://docs.docker.com/compose/) — one-command PostgreSQL
+| Layer | Stack |
+|---|---|
+| Frontend | Next.js 15, React 19, Tailwind v4 |
+| Backend | NestJS, Prisma 7, PostgreSQL |
+| SDK | `@react-shop/sdk` — Axios + React Query |
+| Design System | `@react-shop/design-system` — 30+ components |
+| IaC | Terraform (`infra/`) |
+| K8s | EKS manifests (`manifests/`) |
+| Monitoring | Prometheus, Grafana |
+| AWS | EKS, RDS (PostgreSQL), ECR |
 
 ---
 
@@ -64,48 +34,27 @@
 ```
 react-ecommerce/
 ├── apps/
-│   ├── web/                    # Next.js storefront + admin panel  (port 3500)
-│   │   ├── app/
-│   │   │   ├── (main)/         # Public routes — /, /products, /cart, /checkout …
-│   │   │   ├── (admin)/        # Admin routes — /admin, /admin/products …
-│   │   │   ├── (auth)/         # Auth routes — /login, /register
-│   │   │   ├── modules/        # Feature modules
-│   │   │   │   ├── products/   # Product list, detail, filters, image gallery
-│   │   │   │   ├── cart/       # Cart (guest + server)
-│   │   │   │   ├── checkout/   # Multi-step checkout flow
-│   │   │   │   ├── account/    # Profile + order history
-│   │   │   │   ├── admin/      # Admin screens + components
-│   │   │   │   ├── layout/     # Header, footer, theme toggle
-│   │   │   │   └── static/     # Policy pages
-│   │   │   └── providers/      # ThemeProvider, GuestCartProvider
-│   │   └── config/
-│   │       └── branding.ts     # ← single source of truth for branding
-│   ├── server/                 # NestJS REST API  (port 5001)
-│   │   └── prisma/
-│   │       ├── schema.prisma
-│   │       └── seed.ts
-│   └── storybook/              # Component docs  (port 6006)
+│   ├── web/          # Next.js storefront (port 3500)
+│   ├── server/       # NestJS REST API (port 5001)
+│   └── storybook/    # Component docs (port 6006)
 ├── packages/
-│   ├── design-system/          # @react-shop/design-system
-│   ├── sdk/                    # @react-shop/sdk
-│   ├── eslint-config-custom/
-│   └── tsconfig/
-├── scripts/
-│   └── setup-client.ts         # Interactive white-label wizard
-└── docker-compose.yml
+│   ├── design-system/
+│   └── sdk/
+├── infra/            # Terraform (VPC, EKS, RDS, ECR, monitoring)
+├── manifests/        # Kubernetes YAML (deployments, services, RBAC)
+└── scripts/          # Deploy scripts + chaos test scenarios
 ```
 
 ---
 
-## Quick Start
+## Run Locally
 
 ### Prerequisites
-
 - **Node.js 18+**
-- **pnpm 8+** — `npm i -g pnpm`
-- **Docker** — for the PostgreSQL container
+- **pnpm 8+** (`npm i -g pnpm`)
+- **Docker** (PostgreSQL container)
 
-### 1 · Install dependencies
+### 1. Clone & install
 
 ```bash
 git clone https://github.com/your-username/react-ecommerce.git
@@ -113,36 +62,35 @@ cd react-ecommerce
 pnpm install
 ```
 
-### 2 · Start the database
+### 2. Start PostgreSQL
 
 ```bash
 docker compose up -d
 ```
 
-### 3 · Configure environment
-
-The defaults work out of the box with Docker Compose:
+### 3. Configure environment
 
 ```bash
 cp apps/server/.env.example apps/server/.env
 ```
 
+`.env` defaults work out-of-the-box with Docker Compose:
+
 ```env
-# apps/server/.env
 PORT=5001
 NODE_ENV=development
 SECRET=dev-secret-change-in-production
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/react_ecommerce
 ```
 
-### 4 · Run migrations + seed
+### 4. Migrate & seed
 
 ```bash
-pnpm --filter @react-shop/api prisma:migrate   # apply schema
-pnpm --filter @react-shop/api prisma:seed      # create admin + sample data
+pnpm --filter @react-shop/api prisma:migrate
+pnpm --filter @react-shop/api prisma:seed
 ```
 
-### 5 · Start the app
+### 5. Start
 
 ```bash
 pnpm dev:app
@@ -150,278 +98,77 @@ pnpm dev:app
 
 | Service | URL |
 |---|---|
-| 🛍 Storefront | http://localhost:3500 |
-| ⚙️ Admin panel | http://localhost:3500/admin |
-| 🔌 REST API | http://localhost:5001/api |
-| 📖 Storybook | http://localhost:6006 |
+| Storefront | http://localhost:3500 |
+| Admin panel | http://localhost:3500/admin |
+| REST API | http://localhost:5001/api |
+| Storybook | http://localhost:6006 |
 
----
-
-## Default Accounts
+### Default Accounts
 
 | Role | Email | Password |
 |---|---|---|
-| **Admin** | `admin@ecommerce.com` | `admin123` |
-| **Customer** | `customer@example.com` | `customer123` |
+| Admin | `admin@ecommerce.com` | `admin123` |
+| Customer | `customer@example.com` | `customer123` |
 
 ---
 
-## Storefront Pages
+## Deploy lên AWS EKS
 
-| Route | Description |
-|---|---|
-| `/` | Home — editorial hero, featured products, categories, newsletter |
-| `/products` | Listing — search, category pills, sort dropdown |
-| `/products/[id]` | Detail — image gallery, variant selector, reviews, add-to-cart |
-| `/categories` | Category grid |
-| `/new-arrivals` | 12 newest products |
-| `/deals` | Products with a compare/sale price |
-| `/cart` | Cart — guest (localStorage) or server (authenticated) |
-| `/checkout` | Address → review → confirmation |
-| `/account` | Profile (requires login) |
-| `/account/orders` | Order history (requires login) |
-| `/contact` | Contact form |
-| `/faq` | Accordion FAQ |
-| `/shipping` | Shipping info |
-| `/returns` | Returns & refunds policy |
-| `/privacy` | Privacy policy |
-| `/terms` | Terms of service |
-
-## Admin Panel Pages
-
-| Route | Description |
-|---|---|
-| `/admin` | Dashboard — revenue, orders, products, pending reviews |
-| `/admin/products` | Product CRUD — create/edit modal with multi-image management |
-| `/admin/categories` | Category CRUD |
-| `/admin/orders` | All orders — inline status update |
-| `/admin/orders/[id]` | Order detail + cancel |
-| `/admin/reviews` | Moderation queue — approve / reject |
-| `/admin/users` | User list with role badges |
-
----
-
-## REST API Reference
-
-Base URL: `http://localhost:5001/api`
-
-<details>
-<summary>Auth</summary>
-
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `POST` | `/auth/login` | — | Login → `{ user, accessToken, refreshToken }` |
-| `POST` | `/auth/register` | — | Register → `{ user, accessToken, refreshToken }` |
-| `GET` | `/users/me` | ✓ | Current user profile |
-
-</details>
-
-<details>
-<summary>Products</summary>
-
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/products` | — | List all products |
-| `GET` | `/products/:id` | — | Product detail |
-| `POST` | `/products` | ✓ | Create product (with images) |
-| `PUT` | `/products/:id` | ✓ | Update product |
-| `DELETE` | `/products/:id` | ✓ | Delete product |
-
-</details>
-
-<details>
-<summary>Cart</summary>
-
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/cart` | ✓ | Get cart |
-| `POST` | `/cart/items` | ✓ | Add item |
-| `PUT` | `/cart/items/:id` | ✓ | Update quantity |
-| `DELETE` | `/cart/items/:id` | ✓ | Remove item |
-| `DELETE` | `/cart` | ✓ | Clear cart |
-
-</details>
-
-<details>
-<summary>Orders</summary>
-
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/orders` | ✓ | User's orders |
-| `POST` | `/orders` | ✓ | Create order |
-| `GET` | `/orders/:id` | ✓ | Order detail |
-| `PUT` | `/orders/:id/status` | ✓ | Update status |
-| `PUT` | `/orders/:id/cancel` | ✓ | Cancel order |
-| `GET` | `/orders/admin/all` | ✓ Admin | All orders |
-
-</details>
-
-<details>
-<summary>Reviews</summary>
-
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/reviews/product/:id` | — | Product reviews |
-| `POST` | `/reviews` | ✓ | Submit review |
-| `GET` | `/reviews` | ✓ Admin | All reviews |
-| `PUT` | `/reviews/:id/moderate` | ✓ Admin | Approve / reject |
-
-</details>
-
-<details>
-<summary>Addresses</summary>
-
-| Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `GET` | `/users/me/addresses` | ✓ | List addresses |
-| `POST` | `/users/me/addresses` | ✓ | Add address |
-
-</details>
-
----
-
-## White-Labelling
-
-### Option A — Interactive wizard
+### 1. Configure AWS credentials
 
 ```bash
-pnpm setup:client
+aws configure
 ```
 
-Prompts for store name, primary color, logo, and support email. Writes `config/branding.ts`, `app/brand.css`, and `.env.local`.
-
-### Option B — Manual
-
-**`apps/web/config/branding.ts`**
-
-```ts
-export const branding: BrandingConfig = {
-  store: {
-    name: "Acme Store",
-    tagline: "Quality goods, fair prices.",
-    logoText: "Acme Store",
-    logoAbbrev: "AC",
-  },
-  contact: { email: "hello@acme.com" },
-  social: { instagram: "https://instagram.com/acme" },
-  features: { darkMode: true, newsletter: true, reviews: true },
-  theme: { primaryColor: "#7c3aed", primaryColorDark: "#a78bfa" },
-};
-```
-
-**`apps/web/app/brand.css`**
-
-```css
-:root {
-  --color-primary-600: #7c3aed; /* your brand color */
-  /* full primary-50 → primary-900 scale */
-}
-.dark {
-  --color-primary-600: #a78bfa;
-}
-```
-
-Every `bg-primary-*`, `text-primary-*`, and `border-primary-*` utility resolves through these variables — no component edits needed.
-
----
-
-## SDK Usage
-
-```tsx
-import { SdkProvider, useProducts, useAddToCart } from "@react-shop/sdk";
-
-// Wrap once at the root
-<SdkProvider apiConfig={{ baseURL: "http://localhost:5001" }}>
-  <App />
-</SdkProvider>
-
-// Use anywhere
-function ProductCard({ id }: { id: string }) {
-  const { data: product } = useProduct(id);
-  const { mutate: addToCart } = useAddToCart();
-
-  return (
-    <button onClick={() => addToCart({ productId: id, quantity: 1 })}>
-      Add to cart — {product?.title}
-    </button>
-  );
-}
-```
-
-Available hooks: `useProducts`, `useProduct`, `useCategories`, `useCart`, `useAddToCart`, `useUpdateCartItem`, `useRemoveFromCart`, `useClearCart`, `useOrders`, `useOrder`, `useCreateOrder`, `useCancelOrder`, `useProductReviews`, `useAllReviews`, `useCreateReview`, `useModerateReview`, `useMe`, `useLogin`, `useRegister`, `useLogout`, `useAddresses`, `useCreateAddress`, `useAllUsers`.
-
----
-
-## Available Scripts
+### 2. Apply Terraform
 
 ```bash
-# Development
-pnpm dev:app          # API (5001) + storefront/admin (3500)
-pnpm dev              # Everything including Storybook
+cd infra/envs/dev
+cp terraform.tfvars.example terraform.tfvars
+# Edit terraform.tfvars with your values
+terraform init
+terraform plan
+terraform apply
+```
 
-# Build & lint
-pnpm build            # Build all packages
-pnpm lint             # Lint all packages
+### 3. Push Docker images lên ECR
 
-# Database (run from repo root)
-pnpm --filter @react-shop/api prisma:migrate   # Apply migrations
-pnpm --filter @react-shop/api prisma:seed      # Seed database
-pnpm --filter @react-shop/api prisma:studio    # Prisma Studio GUI
-pnpm --filter @react-shop/api prisma:reset     # Reset and re-seed
+```bash
+./scripts/ecr-build-push.sh
+```
 
-# Docker
-docker compose up -d   # Start PostgreSQL
-docker compose down    # Stop PostgreSQL
+### 4. Deploy Kubernetes manifests
 
-# White-label
-pnpm setup:client      # Interactive brand setup wizard
+```bash
+./scripts/deploy/render-manifests.sh | kubectl apply -f -
+kubectl get all -n platform
+```
+
+### 5. Monitoring (Prometheus + Grafana)
+
+```bash
+kubectl port-forward svc/prometheus-server 9090:80      # Prometheus
+kubectl port-forward svc/grafana 3000:3000              # Grafana (admin/admin)
+```
+
+### Chaos Test Scenarios
+
+```bash
+./scripts/scenarios/tc01-latency-spike.sh    # Latency spike
+./scripts/scenarios/tc02-error-rate.sh        # Error rate increase
+./scripts/scenarios/tc03-memory-pressure.sh   # Memory pressure
+./scripts/scenarios/tc04-cross-tenant-deny.sh  # Cross-tenant deny
+./scripts/scenarios/tc05-db-error-log.sh       # DB error logging
 ```
 
 ---
 
-## Dark Mode
+## White-Label
 
-Dark mode is class-based (`.dark` on `<html>`). The header includes a sun/moon toggle that persists to `localStorage`. A blocking inline script applies the class before first paint — no flash of light theme on dark-preference browsers.
-
-To change the default, edit `apps/web/app/providers/ThemeProvider.tsx`.
-
----
-
-## Environment Variables
-
-### `apps/server/.env`
-
-| Variable | Default | Required |
-|---|---|---|
-| `PORT` | `5001` | — |
-| `NODE_ENV` | `development` | — |
-| `SECRET` | — | **Yes** — JWT signing secret |
-| `DATABASE_URL` | — | **Yes** — PostgreSQL connection string |
-
-### `apps/web/.env.local` (optional)
-
-| Variable | Default | Description |
-|---|---|---|
-| `NEXT_PUBLIC_API_URL` | `http://localhost:5001` | API base URL |
-
----
-
-## Contributing
-
-1. Fork the repo and create a feature branch
-2. `pnpm install` + `docker compose up -d`
-3. Run `pnpm dev:app` and make your changes
-4. `pnpm lint` must pass before submitting a PR
-5. Follow conventional commits: `feat:`, `fix:`, `docs:`, `chore:`
+Edit `apps/web/config/branding.ts` + `apps/web/app/brand.css` de re-theme toan bo store khong can thay doi component.
 
 ---
 
 ## License
 
-MIT — free to use, modify, and distribute for personal and commercial projects.
-
----
-
-<p align="center">
-  Built as a white-label e-commerce boilerplate · MIT License
-</p>
+MIT

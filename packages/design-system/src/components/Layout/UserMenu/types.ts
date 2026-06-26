@@ -1,3 +1,5 @@
+import { RefObject } from "react";
+
 export interface User {
   firstName: string | null;
   lastName: string | null;
@@ -16,6 +18,6 @@ export interface UserMenuProps {
     onClick?: () => void;
     children: React.ReactNode;
   }>;
-  menuRef?: React.RefObject<HTMLDivElement>;
+  menuRef?: RefObject<HTMLDivElement | null>;
 }
 

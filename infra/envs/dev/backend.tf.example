@@ -1,0 +1,10 @@
+# Copy this file to backend.tf only after the backend bucket and lock table exist.
+terraform {
+  backend "s3" {
+    bucket         = "CHANGE_ME_TERRAFORM_STATE_BUCKET"
+    key            = "tf3-cdo02/dev/terraform.tfstate"
+    region         = "ap-southeast-1"
+    dynamodb_table = "CHANGE_ME_TERRAFORM_LOCK_TABLE"
+    encrypt        = true
+  }
+}

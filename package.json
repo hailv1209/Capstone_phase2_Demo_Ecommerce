@@ -13,7 +13,8 @@
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "prepare": "husky install",
-    "setup:client": "npx tsx scripts/setup-client.ts"
+    "setup:client": "npx tsx scripts/setup-client.ts",
+    "deploy:eks:sandbox": "bash scripts/deploy/deploy-eks-sandbox.sh"
   },
   "devDependencies": {
     "@commitlint/cli": "^18.4.0",

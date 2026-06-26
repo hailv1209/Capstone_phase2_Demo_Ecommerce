@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: cdo-self-heal-executor
+  namespace: platform
+  labels:
+    app.kubernetes.io/part-of: self-heal-engine
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: cdo-self-heal-executor
+  namespace: tenant-a
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["patch", "update"]
+  # DELETE_POD is allowed only after CDO safety gate passes namespace, pod ownership,
+  # min replicas/availability, blast-radius and dry-run checks.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cdo-self-heal-executor
+  namespace: tenant-a
+subjects:
+  - kind: ServiceAccount
+    name: cdo-self-heal-executor
+    namespace: platform
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: cdo-self-heal-executor
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: cdo-self-heal-executor
+  namespace: tenant-b
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["patch", "update"]
+  # DELETE_POD is allowed only after CDO safety gate passes namespace, pod ownership,
+  # min replicas/availability, blast-radius and dry-run checks.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: cdo-self-heal-executor
+  namespace: tenant-b
+subjects:
+  - kind: ServiceAccount
+    name: cdo-self-heal-executor
+    namespace: platform
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: cdo-self-heal-executor
